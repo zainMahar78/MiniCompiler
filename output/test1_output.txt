@@ -1,0 +1,1072 @@
+
+============================================================
+  PASCAL MINI COMPILER  --  CS-471L
+============================================================
+
+=======================================================
+  LEXER OUTPUT - Token Stream
+=======================================================
+ LINE   COL  TYPE             LEXEME
+-------------------------------------------------------
+    4     1  PROGRAM          program
+    4     9  ID               BasicMath
+    4    18  SEMICOLON        ;
+    5     1  VAR              var
+    6     5  ID               x
+    6     7  COLON            :
+    6     9  INTEGER          integer
+    6    16  SEMICOLON        ;
+    7     5  ID               y
+    7     7  COLON            :
+    7     9  INTEGER          integer
+    7    16  SEMICOLON        ;
+    8     5  ID               result
+    8    12  COLON            :
+    8    14  INTEGER          integer
+    8    21  SEMICOLON        ;
+    9     1  BEGIN            begin
+   10     5  ID               x
+   10     7  ASSIGN           :=
+   10    10  NUMBER           10
+   10    12  SEMICOLON        ;
+   11     5  ID               y
+   11     7  ASSIGN           :=
+   11    10  NUMBER           5
+   11    11  SEMICOLON        ;
+   12     5  ID               result
+   12    12  ASSIGN           :=
+   12    15  ID               x
+   12    17  PLUS             +
+   12    19  ID               y
+   12    21  STAR             *
+   12    23  NUMBER           2
+   12    24  SEMICOLON        ;
+   13     5  WRITELN          writeln
+   13    12  LPAREN           (
+   13    13  ID               result
+   13    19  RPAREN           )
+   14     1  END              end
+   14     4  DOT              .
+-------------------------------------------------------
+  Total tokens: 39  (excluding EOF)
+=======================================================
+
+
+=======================================================
+  RECURSIVE DESCENT PARSER
+=======================================================
+  Parse successful (no syntax errors).
+=======================================================
+
+
+=======================================================
+  ABSTRACT SYNTAX TREE
+=======================================================
+  L-- Program: BasicMath
+      L-- Block
+          +-- Declarations
+          |   +-- Var: x  [integer]  (line 6)
+          |   +-- Var: y  [integer]  (line 7)
+          |   L-- Var: result  [integer]  (line 8)
+          L-- CompoundStmt
+              +-- Assign: x :=  (line 10)
+              |   L-- Number: 10
+              +-- Assign: y :=  (line 11)
+              |   L-- Number: 5
+              +-- Assign: result :=  (line 12)
+              |   L-- BinOp: +
+              |       +-- ID: x  (line 12)
+              |       L-- BinOp: *
+              |           +-- ID: y  (line 12)
+              |           L-- Number: 2
+              L-- Writeln  (line 13)
+                  L-- ID: result  (line 13)
+=======================================================
+
+
+=================================================================
+  SYMBOL TABLE DUMP
+=================================================================
+  NAME            KIND         TYPE       SCOPE  LINE
+-----------------------------------------------------------------
+  BasicMath       program      none       0      4
+  x               variable     integer    0      6
+  y               variable     integer    0      7
+  result          variable     integer    0      8
+=================================================================
+
+
+=======================================================
+  ERROR SUMMARY
+=======================================================
+  No errors detected. Compilation successful!
+=======================================================
+
+
+=================================================================
+  LL(1) PARSING TABLE  (non_terminal, lookahead) -> production
+=================================================================
+  (assign_stmt     , ID          ) -> ID ASSIGN expr
+  (block           , BEGIN       ) -> declarations compound_stmt
+  (block           , VAR         ) -> declarations compound_stmt
+  (compound_stmt   , BEGIN       ) -> BEGIN stmt_list END
+  (condition       , FALSE       ) -> expr rel_op expr
+  (condition       , ID          ) -> expr rel_op expr
+  (condition       , LPAREN      ) -> expr rel_op expr
+  (condition       , NUMBER      ) -> expr rel_op expr
+  (condition       , TRUE        ) -> expr rel_op expr
+  (declarations    , BEGIN       ) -> ε
+  (declarations    , VAR         ) -> VAR var_list
+  (else_part       , $           ) -> ε
+  (else_part       , ELSE        ) -> ELSE statement
+  (else_part       , END         ) -> ε
+  (else_part       , SEMICOLON   ) -> ε
+  (expr            , FALSE       ) -> term expr_rest
+  (expr            , ID          ) -> term expr_rest
+  (expr            , LPAREN      ) -> term expr_rest
+  (expr            , NUMBER      ) -> term expr_rest
+  (expr            , REAL_NUM    ) -> term expr_rest
+  (expr            , TRUE        ) -> term expr_rest
+  (expr_rest       , $           ) -> ε
+  (expr_rest       , DO          ) -> ε
+  (expr_rest       , ELSE        ) -> ε
+  (expr_rest       , END         ) -> ε
+  (expr_rest       , EQ          ) -> ε
+  (expr_rest       , GE          ) -> ε
+  (expr_rest       , GT          ) -> ε
+  (expr_rest       , LE          ) -> ε
+  (expr_rest       , LT          ) -> ε
+  (expr_rest       , MINUS       ) -> MINUS term expr_rest
+  (expr_rest       , NEQ         ) -> ε
+  (expr_rest       , PLUS        ) -> PLUS term expr_rest
+  (expr_rest       , RPAREN      ) -> ε
+  (expr_rest       , SEMICOLON   ) -> ε
+  (expr_rest       , THEN        ) -> ε
+  (factor          , FALSE       ) -> FALSE
+  (factor          , ID          ) -> ID
+  (factor          , LPAREN      ) -> LPAREN expr RPAREN
+  (factor          , NUMBER      ) -> NUMBER
+  (factor          , REAL_NUM    ) -> REAL_NUM
+  (factor          , TRUE        ) -> TRUE
+  (id_list         , ID          ) -> ID id_list_rest
+  (id_list_rest    , COLON       ) -> ε
+  (id_list_rest    , COMMA       ) -> COMMA ID id_list_rest
+  (if_stmt         , IF          ) -> IF condition THEN statement else_part
+  (program         , PROGRAM     ) -> PROGRAM ID SEMICOLON block DOT
+  (read_stmt       , READLN      ) -> READLN LPAREN ID RPAREN
+  (rel_op          , EQ          ) -> EQ
+  (rel_op          , GE          ) -> GE
+  (rel_op          , GT          ) -> GT
+  (rel_op          , LE          ) -> LE
+  (rel_op          , LT          ) -> LT
+  (rel_op          , NEQ         ) -> NEQ
+  (statement       , BEGIN       ) -> compound_stmt
+  (statement       , ELSE        ) -> ε
+  (statement       , END         ) -> ε
+  (statement       , ID          ) -> assign_stmt
+  (statement       , IF          ) -> if_stmt
+  (statement       , READLN      ) -> read_stmt
+  (statement       , SEMICOLON   ) -> ε
+  (statement       , WHILE       ) -> while_stmt
+  (statement       , WRITELN     ) -> write_stmt
+  (stmt_list       , BEGIN       ) -> statement stmt_list_rest
+  (stmt_list       , END         ) -> statement stmt_list_rest
+  (stmt_list       , ID          ) -> statement stmt_list_rest
+  (stmt_list       , IF          ) -> statement stmt_list_rest
+  (stmt_list       , READLN      ) -> statement stmt_list_rest
+  (stmt_list       , SEMICOLON   ) -> statement stmt_list_rest
+  (stmt_list       , WHILE       ) -> statement stmt_list_rest
+  (stmt_list       , WRITELN     ) -> statement stmt_list_rest
+  (stmt_list_rest  , END         ) -> ε
+  (stmt_list_rest  , SEMICOLON   ) -> SEMICOLON statement stmt_list_rest
+  (term            , FALSE       ) -> factor term_rest
+  (term            , ID          ) -> factor term_rest
+  (term            , LPAREN      ) -> factor term_rest
+  (term            , NUMBER      ) -> factor term_rest
+  (term            , REAL_NUM    ) -> factor term_rest
+  (term            , TRUE        ) -> factor term_rest
+  (term_rest       , $           ) -> ε
+  (term_rest       , DO          ) -> ε
+  (term_rest       , ELSE        ) -> ε
+  (term_rest       , END         ) -> ε
+  (term_rest       , EQ          ) -> ε
+  (term_rest       , GE          ) -> ε
+  (term_rest       , GT          ) -> ε
+  (term_rest       , LE          ) -> ε
+  (term_rest       , LT          ) -> ε
+  (term_rest       , MINUS       ) -> ε
+  (term_rest       , NEQ         ) -> ε
+  (term_rest       , PLUS        ) -> ε
+  (term_rest       , RPAREN      ) -> ε
+  (term_rest       , SEMICOLON   ) -> ε
+  (term_rest       , SLASH       ) -> SLASH factor term_rest
+  (term_rest       , STAR        ) -> STAR factor term_rest
+  (term_rest       , THEN        ) -> ε
+  (type            , BOOLEAN     ) -> BOOLEAN
+  (type            , CHAR        ) -> CHAR
+  (type            , INTEGER     ) -> INTEGER
+  (type            , REAL        ) -> REAL
+  (var_decl        , ID          ) -> id_list COLON type SEMICOLON
+  (var_list        , BEGIN       ) -> ε
+  (var_list        , ID          ) -> var_decl var_list
+  (while_stmt      , WHILE       ) -> WHILE condition DO statement
+  (write_stmt      , WRITELN     ) -> WRITELN LPAREN expr RPAREN
+=================================================================
+
+
+=======================================================
+  NON-RECURSIVE PREDICTIVE PARSER  (LL1)
+  (with phrase-level error recovery)
+=======================================================
+
+  STACK (top-5)                           INPUT
+  -------------------------------------------------------
+  program $                               program
+  PROGRAM ID SEMICOLON block DOT $        program
+  ID SEMICOLON block DOT $                BasicMath
+  SEMICOLON block DOT $                   ;
+  block DOT $                             var
+  declarations compound_stmt DOT $        var
+  VAR var_list compound_stmt DOT $        var
+  var_list compound_stmt DOT $            x
+  ar_decl var_list compound_stmt DOT $    x
+  MICOLON var_list compound_stmt DOT $    x
+  MICOLON var_list compound_stmt DOT $    x
+  MICOLON var_list compound_stmt DOT $    :
+  MICOLON var_list compound_stmt DOT $    :
+  MICOLON var_list compound_stmt DOT $    integer
+  MICOLON var_list compound_stmt DOT $    integer
+  MICOLON var_list compound_stmt DOT $    ;
+  var_list compound_stmt DOT $            y
+  ar_decl var_list compound_stmt DOT $    y
+  MICOLON var_list compound_stmt DOT $    y
+  MICOLON var_list compound_stmt DOT $    y
+  MICOLON var_list compound_stmt DOT $    :
+  MICOLON var_list compound_stmt DOT $    :
+  MICOLON var_list compound_stmt DOT $    integer
+  MICOLON var_list compound_stmt DOT $    integer
+  MICOLON var_list compound_stmt DOT $    ;
+  var_list compound_stmt DOT $            result
+  ar_decl var_list compound_stmt DOT $    result
+  MICOLON var_list compound_stmt DOT $    result
+  MICOLON var_list compound_stmt DOT $    result
+  MICOLON var_list compound_stmt DOT $    :
+  MICOLON var_list compound_stmt DOT $    :
+  MICOLON var_list compound_stmt DOT $    integer
+  MICOLON var_list compound_stmt DOT $    integer
+  MICOLON var_list compound_stmt DOT $    ;
+  var_list compound_stmt DOT $            begin
+  compound_stmt DOT $                     begin
+  BEGIN stmt_list END DOT $               begin
+  stmt_list END DOT $                     x
+  statement stmt_list_rest END DOT $      x
+  assign_stmt stmt_list_rest END DOT $    x
+  ASSIGN expr stmt_list_rest END DOT $    x
+  ASSIGN expr stmt_list_rest END DOT $    :=
+  expr stmt_list_rest END DOT $           10
+  m expr_rest stmt_list_rest END DOT $    10
+  t expr_rest stmt_list_rest END DOT $    10
+  t expr_rest stmt_list_rest END DOT $    10
+  t expr_rest stmt_list_rest END DOT $    ;
+  expr_rest stmt_list_rest END DOT $      ;
+  stmt_list_rest END DOT $                ;
+  N statement stmt_list_rest END DOT $    ;
+  statement stmt_list_rest END DOT $      y
+  assign_stmt stmt_list_rest END DOT $    y
+  ASSIGN expr stmt_list_rest END DOT $    y
+  ASSIGN expr stmt_list_rest END DOT $    :=
+  expr stmt_list_rest END DOT $           5
+  m expr_rest stmt_list_rest END DOT $    5
+  t expr_rest stmt_list_rest END DOT $    5
+  t expr_rest stmt_list_rest END DOT $    5
+  t expr_rest stmt_list_rest END DOT $    ;
+  expr_rest stmt_list_rest END DOT $      ;
+  stmt_list_rest END DOT $                ;
+  N statement stmt_list_rest END DOT $    ;
+  statement stmt_list_rest END DOT $      result
+  assign_stmt stmt_list_rest END DOT $    result
+  ASSIGN expr stmt_list_rest END DOT $    result
+  ASSIGN expr stmt_list_rest END DOT $    :=
+  expr stmt_list_rest END DOT $           x
+  m expr_rest stmt_list_rest END DOT $    x
+  t expr_rest stmt_list_rest END DOT $    x
+  t expr_rest stmt_list_rest END DOT $    x
+  t expr_rest stmt_list_rest END DOT $    +
+  expr_rest stmt_list_rest END DOT $      +
+  m expr_rest stmt_list_rest END DOT $    +
+  m expr_rest stmt_list_rest END DOT $    y
+  t expr_rest stmt_list_rest END DOT $    y
+  t expr_rest stmt_list_rest END DOT $    y
+  t expr_rest stmt_list_rest END DOT $    *
+  t expr_rest stmt_list_rest END DOT $    *
+  t expr_rest stmt_list_rest END DOT $    2
+  t expr_rest stmt_list_rest END DOT $    2
+  t expr_rest stmt_list_rest END DOT $    ;
+  expr_rest stmt_list_rest END DOT $      ;
+  stmt_list_rest END DOT $                ;
+  N statement stmt_list_rest END DOT $    ;
+  statement stmt_list_rest END DOT $      writeln
+  write_stmt stmt_list_rest END DOT $     writeln
+  expr RPAREN stmt_list_rest END DOT $    writeln
+  expr RPAREN stmt_list_rest END DOT $    (
+  expr RPAREN stmt_list_rest END DOT $    result
+  rest RPAREN stmt_list_rest END DOT $    result
+  rest RPAREN stmt_list_rest END DOT $    result
+  rest RPAREN stmt_list_rest END DOT $    result
+  rest RPAREN stmt_list_rest END DOT $    )
+  rest RPAREN stmt_list_rest END DOT $    )
+  RPAREN stmt_list_rest END DOT $         )
+  stmt_list_rest END DOT $                end
+  END DOT $                               end
+  DOT $                                   .
+  $                                       EOF
+  Table-driven parse completed successfully.
+=======================================================
+
+
+=======================================================
+  ERROR SUMMARY
+=======================================================
+  No errors detected. Compilation successful!
+=======================================================
+
+
+============================================================
+  LR ACTION TABLE  (state, terminal → action)
+============================================================
+  ACTION[  0][PROGRAM     ] = ('s', 1)
+  ACTION[  1][ID          ] = ('s', 2)
+  ACTION[  2][SEMICOLON   ] = ('s', 3)
+  ACTION[  3][BEGIN       ] = ('r', 4)
+  ACTION[  3][VAR         ] = ('s', 6)
+  ACTION[  4][BEGIN       ] = ('s', 7)
+  ACTION[  5][DOT         ] = ('s', 100)
+  ACTION[  6][BEGIN       ] = ('r', 6)
+  ACTION[  6][ID          ] = ('s', 11)
+  ACTION[  7][BEGIN       ] = ('s', 7)
+  ACTION[  7][END         ] = ('r', 23)
+  ACTION[  7][ID          ] = ('s', 27)
+  ACTION[  7][IF          ] = ('s', 29)
+  ACTION[  7][READLN      ] = ('s', 32)
+  ACTION[  7][SEMICOLON   ] = ('r', 23)
+  ACTION[  7][WHILE       ] = ('s', 30)
+  ACTION[  7][WRITELN     ] = ('s', 31)
+  ACTION[  8][BEGIN       ] = ('r', 3)
+  ACTION[  9][BEGIN       ] = ('r', 6)
+  ACTION[  9][ID          ] = ('s', 11)
+  ACTION[ 10][COLON       ] = ('s', 14)
+  ACTION[ 11][COLON       ] = ('r', 8)
+  ACTION[ 11][COMMA       ] = ('s', 12)
+  ACTION[ 12][ID          ] = ('s', 11)
+  ACTION[ 13][COLON       ] = ('r', 9)
+  ACTION[ 14][BOOLEAN     ] = ('s', 17)
+  ACTION[ 14][CHAR        ] = ('s', 18)
+  ACTION[ 14][INTEGER     ] = ('s', 15)
+  ACTION[ 14][REAL        ] = ('s', 16)
+  ACTION[ 15][SEMICOLON   ] = ('r', 10)
+  ACTION[ 16][SEMICOLON   ] = ('r', 11)
+  ACTION[ 17][SEMICOLON   ] = ('r', 12)
+  ACTION[ 18][SEMICOLON   ] = ('r', 13)
+  ACTION[ 19][SEMICOLON   ] = ('s', 20)
+  ACTION[ 20][BEGIN       ] = ('r', 7)
+  ACTION[ 20][ID          ] = ('r', 7)
+  ACTION[ 21][BEGIN       ] = ('r', 5)
+  ACTION[ 22][END         ] = ('s', 26)
+  ACTION[ 23][ELSE        ] = ('r', 16)
+  ACTION[ 23][END         ] = ('r', 16)
+  ACTION[ 23][SEMICOLON   ] = ('s', 24)
+  ACTION[ 24][BEGIN       ] = ('s', 7)
+  ACTION[ 24][END         ] = ('r', 23)
+  ACTION[ 24][ID          ] = ('s', 27)
+  ACTION[ 24][IF          ] = ('s', 29)
+  ACTION[ 24][READLN      ] = ('s', 32)
+  ACTION[ 24][WHILE       ] = ('s', 30)
+  ACTION[ 24][WRITELN     ] = ('s', 31)
+  ACTION[ 25][END         ] = ('r', 15)
+  ACTION[ 26][$           ] = ('r', 14)
+  ACTION[ 26][DOT         ] = ('r', 14)
+  ACTION[ 26][ELSE        ] = ('r', 14)
+  ACTION[ 26][END         ] = ('r', 14)
+  ACTION[ 26][SEMICOLON   ] = ('r', 14)
+  ACTION[ 27][$           ] = ('r', 37)
+  ACTION[ 27][ASSIGN      ] = ('s', 28)
+  ACTION[ 27][DO          ] = ('r', 37)
+  ACTION[ 27][ELSE        ] = ('r', 37)
+  ACTION[ 27][END         ] = ('r', 37)
+  ACTION[ 27][EQ          ] = ('r', 37)
+  ACTION[ 27][GE          ] = ('r', 37)
+  ACTION[ 27][GT          ] = ('r', 37)
+  ACTION[ 27][LE          ] = ('r', 37)
+  ACTION[ 27][LT          ] = ('r', 37)
+  ACTION[ 27][MINUS       ] = ('r', 37)
+  ACTION[ 27][NEQ         ] = ('r', 37)
+  ACTION[ 27][PLUS        ] = ('r', 37)
+  ACTION[ 27][RPAREN      ] = ('r', 37)
+  ACTION[ 27][SEMICOLON   ] = ('r', 37)
+  ACTION[ 27][SLASH       ] = ('r', 37)
+  ACTION[ 27][STAR        ] = ('r', 37)
+  ACTION[ 27][THEN        ] = ('r', 37)
+  ACTION[ 28][FALSE       ] = ('s', 39)
+  ACTION[ 28][ID          ] = ('s', 35)
+  ACTION[ 28][LPAREN      ] = ('s', 37)
+  ACTION[ 28][NUMBER      ] = ('s', 36)
+  ACTION[ 28][TRUE        ] = ('s', 38)
+  ACTION[ 29][FALSE       ] = ('s', 39)
+  ACTION[ 29][ID          ] = ('s', 35)
+  ACTION[ 29][LPAREN      ] = ('s', 37)
+  ACTION[ 29][NUMBER      ] = ('s', 36)
+  ACTION[ 29][TRUE        ] = ('s', 38)
+  ACTION[ 30][FALSE       ] = ('s', 39)
+  ACTION[ 30][ID          ] = ('s', 35)
+  ACTION[ 30][LPAREN      ] = ('s', 37)
+  ACTION[ 30][NUMBER      ] = ('s', 36)
+  ACTION[ 30][TRUE        ] = ('s', 38)
+  ACTION[ 31][LPAREN      ] = ('s', 71)
+  ACTION[ 32][LPAREN      ] = ('s', 74)
+  ACTION[ 33][$           ] = ('r', 33)
+  ACTION[ 33][DO          ] = ('r', 33)
+  ACTION[ 33][ELSE        ] = ('r', 33)
+  ACTION[ 33][END         ] = ('r', 33)
+  ACTION[ 33][EQ          ] = ('r', 33)
+  ACTION[ 33][GE          ] = ('r', 33)
+  ACTION[ 33][GT          ] = ('r', 33)
+  ACTION[ 33][LE          ] = ('r', 33)
+  ACTION[ 33][LT          ] = ('r', 33)
+  ACTION[ 33][MINUS       ] = ('r', 33)
+  ACTION[ 33][NEQ         ] = ('r', 33)
+  ACTION[ 33][PLUS        ] = ('r', 33)
+  ACTION[ 33][RPAREN      ] = ('r', 33)
+  ACTION[ 33][SEMICOLON   ] = ('r', 33)
+  ACTION[ 33][SLASH       ] = ('s', 43)
+  ACTION[ 33][STAR        ] = ('s', 42)
+  ACTION[ 33][THEN        ] = ('r', 33)
+  ACTION[ 34][$           ] = ('r', 36)
+  ACTION[ 34][DO          ] = ('r', 36)
+  ACTION[ 34][ELSE        ] = ('r', 36)
+  ACTION[ 34][END         ] = ('r', 36)
+  ACTION[ 34][EQ          ] = ('r', 36)
+  ACTION[ 34][GE          ] = ('r', 36)
+  ACTION[ 34][GT          ] = ('r', 36)
+  ACTION[ 34][LE          ] = ('r', 36)
+  ACTION[ 34][LT          ] = ('r', 36)
+  ACTION[ 34][MINUS       ] = ('r', 36)
+  ACTION[ 34][NEQ         ] = ('r', 36)
+  ACTION[ 34][PLUS        ] = ('r', 36)
+  ACTION[ 34][RPAREN      ] = ('r', 36)
+  ACTION[ 34][SEMICOLON   ] = ('r', 36)
+  ACTION[ 34][SLASH       ] = ('r', 36)
+  ACTION[ 34][STAR        ] = ('r', 36)
+  ACTION[ 34][THEN        ] = ('r', 36)
+  ACTION[ 35][$           ] = ('r', 37)
+  ACTION[ 35][DO          ] = ('r', 37)
+  ACTION[ 35][ELSE        ] = ('r', 37)
+  ACTION[ 35][END         ] = ('r', 37)
+  ACTION[ 35][EQ          ] = ('r', 37)
+  ACTION[ 35][GE          ] = ('r', 37)
+  ACTION[ 35][GT          ] = ('r', 37)
+  ACTION[ 35][LE          ] = ('r', 37)
+  ACTION[ 35][LT          ] = ('r', 37)
+  ACTION[ 35][MINUS       ] = ('r', 37)
+  ACTION[ 35][NEQ         ] = ('r', 37)
+  ACTION[ 35][PLUS        ] = ('r', 37)
+  ACTION[ 35][RPAREN      ] = ('r', 37)
+  ACTION[ 35][SEMICOLON   ] = ('r', 37)
+  ACTION[ 35][SLASH       ] = ('r', 37)
+  ACTION[ 35][STAR        ] = ('r', 37)
+  ACTION[ 35][THEN        ] = ('r', 37)
+  ACTION[ 36][$           ] = ('r', 38)
+  ACTION[ 36][DO          ] = ('r', 38)
+  ACTION[ 36][ELSE        ] = ('r', 38)
+  ACTION[ 36][END         ] = ('r', 38)
+  ACTION[ 36][EQ          ] = ('r', 38)
+  ACTION[ 36][GE          ] = ('r', 38)
+  ACTION[ 36][GT          ] = ('r', 38)
+  ACTION[ 36][LE          ] = ('r', 38)
+  ACTION[ 36][LT          ] = ('r', 38)
+  ACTION[ 36][MINUS       ] = ('r', 38)
+  ACTION[ 36][NEQ         ] = ('r', 38)
+  ACTION[ 36][PLUS        ] = ('r', 38)
+  ACTION[ 36][RPAREN      ] = ('r', 38)
+  ACTION[ 36][SEMICOLON   ] = ('r', 38)
+  ACTION[ 36][SLASH       ] = ('r', 38)
+  ACTION[ 36][STAR        ] = ('r', 38)
+  ACTION[ 36][THEN        ] = ('r', 38)
+  ACTION[ 37][FALSE       ] = ('s', 39)
+  ACTION[ 37][ID          ] = ('s', 35)
+  ACTION[ 37][LPAREN      ] = ('s', 37)
+  ACTION[ 37][NUMBER      ] = ('s', 36)
+  ACTION[ 37][TRUE        ] = ('s', 38)
+  ACTION[ 38][$           ] = ('r', 40)
+  ACTION[ 38][DO          ] = ('r', 40)
+  ACTION[ 38][ELSE        ] = ('r', 40)
+  ACTION[ 38][END         ] = ('r', 40)
+  ACTION[ 38][EQ          ] = ('r', 40)
+  ACTION[ 38][GE          ] = ('r', 40)
+  ACTION[ 38][GT          ] = ('r', 40)
+  ACTION[ 38][LE          ] = ('r', 40)
+  ACTION[ 38][LT          ] = ('r', 40)
+  ACTION[ 38][MINUS       ] = ('r', 40)
+  ACTION[ 38][NEQ         ] = ('r', 40)
+  ACTION[ 38][PLUS        ] = ('r', 40)
+  ACTION[ 38][RPAREN      ] = ('r', 40)
+  ACTION[ 38][SEMICOLON   ] = ('r', 40)
+  ACTION[ 38][SLASH       ] = ('r', 40)
+  ACTION[ 38][STAR        ] = ('r', 40)
+  ACTION[ 38][THEN        ] = ('r', 40)
+  ACTION[ 39][$           ] = ('r', 41)
+  ACTION[ 39][DO          ] = ('r', 41)
+  ACTION[ 39][ELSE        ] = ('r', 41)
+  ACTION[ 39][END         ] = ('r', 41)
+  ACTION[ 39][EQ          ] = ('r', 41)
+  ACTION[ 39][GE          ] = ('r', 41)
+  ACTION[ 39][GT          ] = ('r', 41)
+  ACTION[ 39][LE          ] = ('r', 41)
+  ACTION[ 39][LT          ] = ('r', 41)
+  ACTION[ 39][MINUS       ] = ('r', 41)
+  ACTION[ 39][NEQ         ] = ('r', 41)
+  ACTION[ 39][PLUS        ] = ('r', 41)
+  ACTION[ 39][RPAREN      ] = ('r', 41)
+  ACTION[ 39][SEMICOLON   ] = ('r', 41)
+  ACTION[ 39][SLASH       ] = ('r', 41)
+  ACTION[ 39][STAR        ] = ('r', 41)
+  ACTION[ 39][THEN        ] = ('r', 41)
+  ACTION[ 40][$           ] = ('r', 33)
+  ACTION[ 40][DO          ] = ('r', 33)
+  ACTION[ 40][ELSE        ] = ('r', 33)
+  ACTION[ 40][END         ] = ('r', 33)
+  ACTION[ 40][EQ          ] = ('r', 33)
+  ACTION[ 40][GE          ] = ('r', 33)
+  ACTION[ 40][GT          ] = ('r', 33)
+  ACTION[ 40][LE          ] = ('r', 33)
+  ACTION[ 40][LT          ] = ('r', 33)
+  ACTION[ 40][MINUS       ] = ('s', 47)
+  ACTION[ 40][NEQ         ] = ('r', 33)
+  ACTION[ 40][PLUS        ] = ('s', 46)
+  ACTION[ 40][RPAREN      ] = ('r', 33)
+  ACTION[ 40][SEMICOLON   ] = ('r', 33)
+  ACTION[ 40][THEN        ] = ('r', 33)
+  ACTION[ 41][$           ] = ('r', 24)
+  ACTION[ 41][ELSE        ] = ('r', 24)
+  ACTION[ 41][END         ] = ('r', 24)
+  ACTION[ 41][MINUS       ] = ('s', 47)
+  ACTION[ 41][PLUS        ] = ('s', 46)
+  ACTION[ 41][SEMICOLON   ] = ('r', 24)
+  ACTION[ 42][FALSE       ] = ('s', 39)
+  ACTION[ 42][ID          ] = ('s', 35)
+  ACTION[ 42][LPAREN      ] = ('s', 37)
+  ACTION[ 42][NUMBER      ] = ('s', 36)
+  ACTION[ 42][TRUE        ] = ('s', 38)
+  ACTION[ 43][FALSE       ] = ('s', 39)
+  ACTION[ 43][ID          ] = ('s', 35)
+  ACTION[ 43][LPAREN      ] = ('s', 37)
+  ACTION[ 43][NUMBER      ] = ('s', 36)
+  ACTION[ 43][TRUE        ] = ('s', 38)
+  ACTION[ 44][$           ] = ('r', 34)
+  ACTION[ 44][DO          ] = ('r', 34)
+  ACTION[ 44][ELSE        ] = ('r', 34)
+  ACTION[ 44][END         ] = ('r', 34)
+  ACTION[ 44][EQ          ] = ('r', 34)
+  ACTION[ 44][GE          ] = ('r', 34)
+  ACTION[ 44][GT          ] = ('r', 34)
+  ACTION[ 44][LE          ] = ('r', 34)
+  ACTION[ 44][LT          ] = ('r', 34)
+  ACTION[ 44][MINUS       ] = ('r', 34)
+  ACTION[ 44][NEQ         ] = ('r', 34)
+  ACTION[ 44][PLUS        ] = ('r', 34)
+  ACTION[ 44][RPAREN      ] = ('r', 34)
+  ACTION[ 44][SEMICOLON   ] = ('r', 34)
+  ACTION[ 44][THEN        ] = ('r', 34)
+  ACTION[ 45][$           ] = ('r', 35)
+  ACTION[ 45][DO          ] = ('r', 35)
+  ACTION[ 45][ELSE        ] = ('r', 35)
+  ACTION[ 45][END         ] = ('r', 35)
+  ACTION[ 45][EQ          ] = ('r', 35)
+  ACTION[ 45][GE          ] = ('r', 35)
+  ACTION[ 45][GT          ] = ('r', 35)
+  ACTION[ 45][LE          ] = ('r', 35)
+  ACTION[ 45][LT          ] = ('r', 35)
+  ACTION[ 45][MINUS       ] = ('r', 35)
+  ACTION[ 45][NEQ         ] = ('r', 35)
+  ACTION[ 45][PLUS        ] = ('r', 35)
+  ACTION[ 45][RPAREN      ] = ('r', 35)
+  ACTION[ 45][SEMICOLON   ] = ('r', 35)
+  ACTION[ 45][THEN        ] = ('r', 35)
+  ACTION[ 46][FALSE       ] = ('s', 39)
+  ACTION[ 46][ID          ] = ('s', 35)
+  ACTION[ 46][LPAREN      ] = ('s', 37)
+  ACTION[ 46][NUMBER      ] = ('s', 36)
+  ACTION[ 46][TRUE        ] = ('s', 38)
+  ACTION[ 47][FALSE       ] = ('s', 39)
+  ACTION[ 47][ID          ] = ('s', 35)
+  ACTION[ 47][LPAREN      ] = ('s', 37)
+  ACTION[ 47][NUMBER      ] = ('s', 36)
+  ACTION[ 47][TRUE        ] = ('s', 38)
+  ACTION[ 48][$           ] = ('r', 31)
+  ACTION[ 48][DO          ] = ('r', 31)
+  ACTION[ 48][ELSE        ] = ('r', 31)
+  ACTION[ 48][END         ] = ('r', 31)
+  ACTION[ 48][EQ          ] = ('r', 31)
+  ACTION[ 48][GE          ] = ('r', 31)
+  ACTION[ 48][GT          ] = ('r', 31)
+  ACTION[ 48][LE          ] = ('r', 31)
+  ACTION[ 48][LT          ] = ('r', 31)
+  ACTION[ 48][NEQ         ] = ('r', 31)
+  ACTION[ 48][RPAREN      ] = ('r', 31)
+  ACTION[ 48][SEMICOLON   ] = ('r', 31)
+  ACTION[ 48][SLASH       ] = ('s', 43)
+  ACTION[ 48][STAR        ] = ('s', 42)
+  ACTION[ 48][THEN        ] = ('r', 31)
+  ACTION[ 49][$           ] = ('r', 32)
+  ACTION[ 49][DO          ] = ('r', 32)
+  ACTION[ 49][ELSE        ] = ('r', 32)
+  ACTION[ 49][END         ] = ('r', 32)
+  ACTION[ 49][EQ          ] = ('r', 32)
+  ACTION[ 49][GE          ] = ('r', 32)
+  ACTION[ 49][GT          ] = ('r', 32)
+  ACTION[ 49][LE          ] = ('r', 32)
+  ACTION[ 49][LT          ] = ('r', 32)
+  ACTION[ 49][NEQ         ] = ('r', 32)
+  ACTION[ 49][RPAREN      ] = ('r', 32)
+  ACTION[ 49][SEMICOLON   ] = ('r', 32)
+  ACTION[ 49][SLASH       ] = ('s', 43)
+  ACTION[ 49][STAR        ] = ('s', 42)
+  ACTION[ 49][THEN        ] = ('r', 32)
+  ACTION[ 50][MINUS       ] = ('s', 47)
+  ACTION[ 50][PLUS        ] = ('s', 46)
+  ACTION[ 50][RPAREN      ] = ('s', 51)
+  ACTION[ 51][$           ] = ('r', 39)
+  ACTION[ 51][DO          ] = ('r', 39)
+  ACTION[ 51][ELSE        ] = ('r', 39)
+  ACTION[ 51][END         ] = ('r', 39)
+  ACTION[ 51][EQ          ] = ('r', 39)
+  ACTION[ 51][GE          ] = ('r', 39)
+  ACTION[ 51][GT          ] = ('r', 39)
+  ACTION[ 51][LE          ] = ('r', 39)
+  ACTION[ 51][LT          ] = ('r', 39)
+  ACTION[ 51][MINUS       ] = ('r', 39)
+  ACTION[ 51][NEQ         ] = ('r', 39)
+  ACTION[ 51][PLUS        ] = ('r', 39)
+  ACTION[ 51][RPAREN      ] = ('r', 39)
+  ACTION[ 51][SEMICOLON   ] = ('r', 39)
+  ACTION[ 51][SLASH       ] = ('r', 39)
+  ACTION[ 51][STAR        ] = ('r', 39)
+  ACTION[ 51][THEN        ] = ('r', 39)
+  ACTION[ 52][EQ          ] = ('s', 57)
+  ACTION[ 52][GE          ] = ('s', 62)
+  ACTION[ 52][GT          ] = ('s', 60)
+  ACTION[ 52][LE          ] = ('s', 61)
+  ACTION[ 52][LT          ] = ('s', 59)
+  ACTION[ 52][MINUS       ] = ('s', 47)
+  ACTION[ 52][NEQ         ] = ('s', 58)
+  ACTION[ 52][PLUS        ] = ('s', 46)
+  ACTION[ 53][EQ          ] = ('s', 57)
+  ACTION[ 53][GE          ] = ('s', 62)
+  ACTION[ 53][GT          ] = ('s', 60)
+  ACTION[ 53][LE          ] = ('s', 61)
+  ACTION[ 53][LT          ] = ('s', 59)
+  ACTION[ 53][MINUS       ] = ('s', 47)
+  ACTION[ 53][NEQ         ] = ('s', 58)
+  ACTION[ 53][PLUS        ] = ('s', 46)
+  ACTION[ 54][FALSE       ] = ('s', 39)
+  ACTION[ 54][ID          ] = ('s', 35)
+  ACTION[ 54][LPAREN      ] = ('s', 37)
+  ACTION[ 54][NUMBER      ] = ('s', 36)
+  ACTION[ 54][TRUE        ] = ('s', 38)
+  ACTION[ 55][DO          ] = ('r', 30)
+  ACTION[ 55][MINUS       ] = ('s', 47)
+  ACTION[ 55][PLUS        ] = ('s', 46)
+  ACTION[ 55][THEN        ] = ('r', 30)
+  ACTION[ 57][FALSE       ] = ('r', 42)
+  ACTION[ 57][ID          ] = ('r', 42)
+  ACTION[ 57][LPAREN      ] = ('r', 42)
+  ACTION[ 57][NUMBER      ] = ('r', 42)
+  ACTION[ 57][TRUE        ] = ('r', 42)
+  ACTION[ 58][FALSE       ] = ('r', 43)
+  ACTION[ 58][ID          ] = ('r', 43)
+  ACTION[ 58][LPAREN      ] = ('r', 43)
+  ACTION[ 58][NUMBER      ] = ('r', 43)
+  ACTION[ 58][TRUE        ] = ('r', 43)
+  ACTION[ 59][FALSE       ] = ('r', 44)
+  ACTION[ 59][ID          ] = ('r', 44)
+  ACTION[ 59][LPAREN      ] = ('r', 44)
+  ACTION[ 59][NUMBER      ] = ('r', 44)
+  ACTION[ 59][TRUE        ] = ('r', 44)
+  ACTION[ 60][FALSE       ] = ('r', 45)
+  ACTION[ 60][ID          ] = ('r', 45)
+  ACTION[ 60][LPAREN      ] = ('r', 45)
+  ACTION[ 60][NUMBER      ] = ('r', 45)
+  ACTION[ 60][TRUE        ] = ('r', 45)
+  ACTION[ 61][FALSE       ] = ('r', 46)
+  ACTION[ 61][ID          ] = ('r', 46)
+  ACTION[ 61][LPAREN      ] = ('r', 46)
+  ACTION[ 61][NUMBER      ] = ('r', 46)
+  ACTION[ 61][TRUE        ] = ('r', 46)
+  ACTION[ 62][FALSE       ] = ('r', 47)
+  ACTION[ 62][ID          ] = ('r', 47)
+  ACTION[ 62][LPAREN      ] = ('r', 47)
+  ACTION[ 62][NUMBER      ] = ('r', 47)
+  ACTION[ 62][TRUE        ] = ('r', 47)
+  ACTION[ 63][THEN        ] = ('s', 65)
+  ACTION[ 64][DO          ] = ('s', 66)
+  ACTION[ 65][BEGIN       ] = ('s', 7)
+  ACTION[ 65][ELSE        ] = ('r', 23)
+  ACTION[ 65][END         ] = ('r', 23)
+  ACTION[ 65][ID          ] = ('s', 27)
+  ACTION[ 65][IF          ] = ('s', 29)
+  ACTION[ 65][READLN      ] = ('s', 32)
+  ACTION[ 65][SEMICOLON   ] = ('r', 23)
+  ACTION[ 65][WHILE       ] = ('s', 30)
+  ACTION[ 65][WRITELN     ] = ('s', 31)
+  ACTION[ 66][BEGIN       ] = ('s', 7)
+  ACTION[ 66][ELSE        ] = ('r', 23)
+  ACTION[ 66][END         ] = ('r', 23)
+  ACTION[ 66][ID          ] = ('s', 27)
+  ACTION[ 66][IF          ] = ('s', 29)
+  ACTION[ 66][READLN      ] = ('s', 32)
+  ACTION[ 66][SEMICOLON   ] = ('r', 23)
+  ACTION[ 66][WHILE       ] = ('s', 30)
+  ACTION[ 66][WRITELN     ] = ('s', 31)
+  ACTION[ 67][$           ] = ('r', 25)
+  ACTION[ 67][ELSE        ] = ('s', 69)
+  ACTION[ 67][END         ] = ('r', 25)
+  ACTION[ 67][SEMICOLON   ] = ('r', 25)
+  ACTION[ 68][$           ] = ('r', 27)
+  ACTION[ 68][ELSE        ] = ('r', 27)
+  ACTION[ 68][END         ] = ('r', 27)
+  ACTION[ 68][SEMICOLON   ] = ('r', 27)
+  ACTION[ 69][BEGIN       ] = ('s', 7)
+  ACTION[ 69][ELSE        ] = ('r', 23)
+  ACTION[ 69][END         ] = ('r', 23)
+  ACTION[ 69][ID          ] = ('s', 27)
+  ACTION[ 69][IF          ] = ('s', 29)
+  ACTION[ 69][READLN      ] = ('s', 32)
+  ACTION[ 69][SEMICOLON   ] = ('r', 23)
+  ACTION[ 69][WHILE       ] = ('s', 30)
+  ACTION[ 69][WRITELN     ] = ('s', 31)
+  ACTION[ 70][$           ] = ('r', 26)
+  ACTION[ 70][ELSE        ] = ('r', 26)
+  ACTION[ 70][END         ] = ('r', 26)
+  ACTION[ 70][SEMICOLON   ] = ('r', 26)
+  ACTION[ 71][FALSE       ] = ('s', 39)
+  ACTION[ 71][ID          ] = ('s', 35)
+  ACTION[ 71][LPAREN      ] = ('s', 37)
+  ACTION[ 71][NUMBER      ] = ('s', 36)
+  ACTION[ 71][TRUE        ] = ('s', 38)
+  ACTION[ 72][MINUS       ] = ('s', 47)
+  ACTION[ 72][PLUS        ] = ('s', 46)
+  ACTION[ 72][RPAREN      ] = ('s', 73)
+  ACTION[ 73][$           ] = ('r', 28)
+  ACTION[ 73][ELSE        ] = ('r', 28)
+  ACTION[ 73][END         ] = ('r', 28)
+  ACTION[ 73][SEMICOLON   ] = ('r', 28)
+  ACTION[ 74][ID          ] = ('s', 75)
+  ACTION[ 75][RPAREN      ] = ('s', 76)
+  ACTION[ 76][$           ] = ('r', 29)
+  ACTION[ 76][ELSE        ] = ('r', 29)
+  ACTION[ 76][END         ] = ('r', 29)
+  ACTION[ 76][SEMICOLON   ] = ('r', 29)
+  ACTION[ 80][$           ] = ('r', 2)
+  ACTION[ 80][DOT         ] = ('r', 2)
+  ACTION[ 81][$           ] = ('r', 17)
+  ACTION[ 81][ELSE        ] = ('r', 17)
+  ACTION[ 81][END         ] = ('r', 17)
+  ACTION[ 81][SEMICOLON   ] = ('r', 17)
+  ACTION[ 82][$           ] = ('r', 18)
+  ACTION[ 82][ELSE        ] = ('r', 18)
+  ACTION[ 82][END         ] = ('r', 18)
+  ACTION[ 82][SEMICOLON   ] = ('r', 18)
+  ACTION[ 83][$           ] = ('r', 19)
+  ACTION[ 83][ELSE        ] = ('r', 19)
+  ACTION[ 83][END         ] = ('r', 19)
+  ACTION[ 83][SEMICOLON   ] = ('r', 19)
+  ACTION[ 84][$           ] = ('r', 20)
+  ACTION[ 84][DOT         ] = ('r', 20)
+  ACTION[ 84][ELSE        ] = ('r', 20)
+  ACTION[ 84][END         ] = ('r', 20)
+  ACTION[ 84][SEMICOLON   ] = ('r', 20)
+  ACTION[ 85][$           ] = ('r', 21)
+  ACTION[ 85][ELSE        ] = ('r', 21)
+  ACTION[ 85][END         ] = ('r', 21)
+  ACTION[ 85][SEMICOLON   ] = ('r', 21)
+  ACTION[ 86][$           ] = ('r', 22)
+  ACTION[ 86][ELSE        ] = ('r', 22)
+  ACTION[ 86][END         ] = ('r', 22)
+  ACTION[ 86][SEMICOLON   ] = ('r', 22)
+  ACTION[100][$           ] = acc
+  ACTION[100][EOF         ] = acc
+
+============================================================
+  LR GOTO TABLE  (state, non_terminal → state)
+============================================================
+  GOTO[  3][block               ] = 5
+  GOTO[  3][declarations        ] = 4
+  GOTO[  4][compound_stmt       ] = 80
+  GOTO[  6][id_list             ] = 10
+  GOTO[  6][var_decl            ] = 9
+  GOTO[  6][var_list            ] = 8
+  GOTO[  7][assign_stmt         ] = 81
+  GOTO[  7][compound_stmt       ] = 84
+  GOTO[  7][if_stmt             ] = 82
+  GOTO[  7][read_stmt           ] = 86
+  GOTO[  7][statement           ] = 23
+  GOTO[  7][stmt_list           ] = 22
+  GOTO[  7][while_stmt          ] = 83
+  GOTO[  7][write_stmt          ] = 85
+  GOTO[  9][id_list             ] = 10
+  GOTO[  9][var_decl            ] = 9
+  GOTO[  9][var_list            ] = 21
+  GOTO[ 12][id_list             ] = 13
+  GOTO[ 14][type                ] = 19
+  GOTO[ 24][assign_stmt         ] = 81
+  GOTO[ 24][compound_stmt       ] = 84
+  GOTO[ 24][if_stmt             ] = 82
+  GOTO[ 24][read_stmt           ] = 86
+  GOTO[ 24][statement           ] = 23
+  GOTO[ 24][stmt_list           ] = 25
+  GOTO[ 24][while_stmt          ] = 83
+  GOTO[ 24][write_stmt          ] = 85
+  GOTO[ 28][expr                ] = 41
+  GOTO[ 28][factor              ] = 34
+  GOTO[ 28][term                ] = 33
+  GOTO[ 29][condition           ] = 63
+  GOTO[ 29][expr                ] = 52
+  GOTO[ 29][factor              ] = 34
+  GOTO[ 29][term                ] = 33
+  GOTO[ 30][condition           ] = 64
+  GOTO[ 30][expr                ] = 53
+  GOTO[ 30][factor              ] = 34
+  GOTO[ 30][term                ] = 33
+  GOTO[ 37][expr                ] = 50
+  GOTO[ 37][factor              ] = 34
+  GOTO[ 37][term                ] = 33
+  GOTO[ 42][factor              ] = 44
+  GOTO[ 43][factor              ] = 45
+  GOTO[ 46][factor              ] = 34
+  GOTO[ 46][term                ] = 48
+  GOTO[ 47][factor              ] = 34
+  GOTO[ 47][term                ] = 49
+  GOTO[ 52][rel_op              ] = 54
+  GOTO[ 53][rel_op              ] = 54
+  GOTO[ 54][expr                ] = 55
+  GOTO[ 54][factor              ] = 34
+  GOTO[ 54][term                ] = 33
+  GOTO[ 65][assign_stmt         ] = 81
+  GOTO[ 65][compound_stmt       ] = 84
+  GOTO[ 65][if_stmt             ] = 82
+  GOTO[ 65][read_stmt           ] = 86
+  GOTO[ 65][statement           ] = 67
+  GOTO[ 65][while_stmt          ] = 83
+  GOTO[ 65][write_stmt          ] = 85
+  GOTO[ 66][assign_stmt         ] = 81
+  GOTO[ 66][compound_stmt       ] = 84
+  GOTO[ 66][if_stmt             ] = 82
+  GOTO[ 66][read_stmt           ] = 86
+  GOTO[ 66][statement           ] = 68
+  GOTO[ 66][while_stmt          ] = 83
+  GOTO[ 66][write_stmt          ] = 85
+  GOTO[ 69][assign_stmt         ] = 81
+  GOTO[ 69][compound_stmt       ] = 84
+  GOTO[ 69][if_stmt             ] = 82
+  GOTO[ 69][read_stmt           ] = 86
+  GOTO[ 69][statement           ] = 70
+  GOTO[ 69][while_stmt          ] = 83
+  GOTO[ 69][write_stmt          ] = 85
+  GOTO[ 71][expr                ] = 72
+  GOTO[ 71][factor              ] = 34
+  GOTO[ 71][term                ] = 33
+============================================================
+
+
+======================================================================
+  LR PARSER  (SLR1)  -  Shift-Reduce Algorithm
+======================================================================
+
+  STATES                    SYMBOLS                        INPUT          ACTION
+  --------------------------------------------------------------------------------
+  [0]                         ['$']                          program        ('s', 1)
+  [0, 1]                      ['$', 'PROGRAM']               BasicMath      ('s', 2)
+  [0, 1, 2]                   ['$', 'PROGRAM', 'ID']         ;              ('s', 3)
+  [0, 1, 2, 3]                ['$', 'PROGRAM', 'ID', 'SEMICOLON'] var            ('s', 6)
+  [0, 1, 2, 3, 6]             ['$', 'PROGRAM', 'ID', 'SEMICOLON', 'VAR'] x              ('s', 11)
+  [0, 1, 2, 3, 6, 11]         ['PROGRAM', 'ID', 'SEMICOLON', 'VAR', 'ID'] :              ('r', 8)
+  [0, 1, 2, 3, 6, 10]         ['PROGRAM', 'ID', 'SEMICOLON', 'VAR', 'id_list'] :              ('s', 14)
+  [1, 2, 3, 6, 10, 14]        ['ID', 'SEMICOLON', 'VAR', 'id_list', 'COLON'] integer        ('s', 15)
+  [2, 3, 6, 10, 14, 15]       ['SEMICOLON', 'VAR', 'id_list', 'COLON', 'INTEGER'] ;              ('r', 10)
+  [2, 3, 6, 10, 14, 19]       ['SEMICOLON', 'VAR', 'id_list', 'COLON', 'type'] ;              ('s', 20)
+  [3, 6, 10, 14, 19, 20]      ['VAR', 'id_list', 'COLON', 'type', 'SEMICOLON'] y              ('r', 7)
+  [0, 1, 2, 3, 6, 9]          ['PROGRAM', 'ID', 'SEMICOLON', 'VAR', 'var_decl'] y              ('s', 11)
+  [1, 2, 3, 6, 9, 11]         ['ID', 'SEMICOLON', 'VAR', 'var_decl', 'ID'] :              ('r', 8)
+  [1, 2, 3, 6, 9, 10]         ['ID', 'SEMICOLON', 'VAR', 'var_decl', 'id_list'] :              ('s', 14)
+  [2, 3, 6, 9, 10, 14]        ['SEMICOLON', 'VAR', 'var_decl', 'id_list', 'COLON'] integer        ('s', 15)
+  [3, 6, 9, 10, 14, 15]       ['VAR', 'var_decl', 'id_list', 'COLON', 'INTEGER'] ;              ('r', 10)
+  [3, 6, 9, 10, 14, 19]       ['VAR', 'var_decl', 'id_list', 'COLON', 'type'] ;              ('s', 20)
+  [6, 9, 10, 14, 19, 20]      ['var_decl', 'id_list', 'COLON', 'type', 'SEMICOLON'] result         ('r', 7)
+  [1, 2, 3, 6, 9, 9]          ['ID', 'SEMICOLON', 'VAR', 'var_decl', 'var_decl'] result         ('s', 11)
+  [2, 3, 6, 9, 9, 11]         ['SEMICOLON', 'VAR', 'var_decl', 'var_decl', 'ID'] :              ('r', 8)
+  [2, 3, 6, 9, 9, 10]         ['SEMICOLON', 'VAR', 'var_decl', 'var_decl', 'id_list'] :              ('s', 14)
+  [3, 6, 9, 9, 10, 14]        ['VAR', 'var_decl', 'var_decl', 'id_list', 'COLON'] integer        ('s', 15)
+  [6, 9, 9, 10, 14, 15]       ['var_decl', 'var_decl', 'id_list', 'COLON', 'INTEGER'] ;              ('r', 10)
+  [6, 9, 9, 10, 14, 19]       ['var_decl', 'var_decl', 'id_list', 'COLON', 'type'] ;              ('s', 20)
+  [9, 9, 10, 14, 19, 20]      ['var_decl', 'id_list', 'COLON', 'type', 'SEMICOLON'] begin          ('r', 7)
+  [2, 3, 6, 9, 9, 9]          ['SEMICOLON', 'VAR', 'var_decl', 'var_decl', 'var_decl'] begin          ('r', 6)
+  [3, 6, 9, 9, 9, 21]         ['VAR', 'var_decl', 'var_decl', 'var_decl', 'var_list'] begin          ('r', 5)
+  [2, 3, 6, 9, 9, 21]         ['SEMICOLON', 'VAR', 'var_decl', 'var_decl', 'var_list'] begin          ('r', 5)
+  [1, 2, 3, 6, 9, 21]         ['ID', 'SEMICOLON', 'VAR', 'var_decl', 'var_list'] begin          ('r', 5)
+  [0, 1, 2, 3, 6, 8]          ['PROGRAM', 'ID', 'SEMICOLON', 'VAR', 'var_list'] begin          ('r', 3)
+  [0, 1, 2, 3, 4]             ['$', 'PROGRAM', 'ID', 'SEMICOLON', 'declarations'] begin          ('s', 7)
+  [0, 1, 2, 3, 4, 7]          ['PROGRAM', 'ID', 'SEMICOLON', 'declarations', 'BEGIN'] x              ('s', 27)
+  [1, 2, 3, 4, 7, 27]         ['ID', 'SEMICOLON', 'declarations', 'BEGIN', 'ID'] :=             ('s', 28)
+  [2, 3, 4, 7, 27, 28]        ['SEMICOLON', 'declarations', 'BEGIN', 'ID', 'ASSIGN'] 10             ('s', 36)
+  [3, 4, 7, 27, 28, 36]       ['declarations', 'BEGIN', 'ID', 'ASSIGN', 'NUMBER'] ;              ('r', 38)
+  [3, 4, 7, 27, 28, 34]       ['declarations', 'BEGIN', 'ID', 'ASSIGN', 'factor'] ;              ('r', 36)
+  [3, 4, 7, 27, 28, 33]       ['declarations', 'BEGIN', 'ID', 'ASSIGN', 'term'] ;              ('r', 33)
+  [3, 4, 7, 27, 28, 41]       ['declarations', 'BEGIN', 'ID', 'ASSIGN', 'expr'] ;              ('r', 24)
+  [1, 2, 3, 4, 7, 81]         ['ID', 'SEMICOLON', 'declarations', 'BEGIN', 'assign_stmt'] ;              ('r', 17)
+  [1, 2, 3, 4, 7, 23]         ['ID', 'SEMICOLON', 'declarations', 'BEGIN', 'statement'] ;              ('s', 24)
+  [2, 3, 4, 7, 23, 24]        ['SEMICOLON', 'declarations', 'BEGIN', 'statement', 'SEMICOLON'] y              ('s', 27)
+  [3, 4, 7, 23, 24, 27]       ['declarations', 'BEGIN', 'statement', 'SEMICOLON', 'ID'] :=             ('s', 28)
+  [4, 7, 23, 24, 27, 28]      ['BEGIN', 'statement', 'SEMICOLON', 'ID', 'ASSIGN'] 5              ('s', 36)
+  [7, 23, 24, 27, 28, 36]     ['statement', 'SEMICOLON', 'ID', 'ASSIGN', 'NUMBER'] ;              ('r', 38)
+  [7, 23, 24, 27, 28, 34]     ['statement', 'SEMICOLON', 'ID', 'ASSIGN', 'factor'] ;              ('r', 36)
+  [7, 23, 24, 27, 28, 33]     ['statement', 'SEMICOLON', 'ID', 'ASSIGN', 'term'] ;              ('r', 33)
+  [7, 23, 24, 27, 28, 41]     ['statement', 'SEMICOLON', 'ID', 'ASSIGN', 'expr'] ;              ('r', 24)
+  [3, 4, 7, 23, 24, 81]       ['declarations', 'BEGIN', 'statement', 'SEMICOLON', 'assign_stmt'] ;              ('r', 17)
+  [3, 4, 7, 23, 24, 23]       ['declarations', 'BEGIN', 'statement', 'SEMICOLON', 'statement'] ;              ('s', 24)
+  [4, 7, 23, 24, 23, 24]      ['BEGIN', 'statement', 'SEMICOLON', 'statement', 'SEMICOLON'] result         ('s', 27)
+  [7, 23, 24, 23, 24, 27]     ['statement', 'SEMICOLON', 'statement', 'SEMICOLON', 'ID'] :=             ('s', 28)
+  [23, 24, 23, 24, 27, 28]    ['SEMICOLON', 'statement', 'SEMICOLON', 'ID', 'ASSIGN'] x              ('s', 35)
+  [24, 23, 24, 27, 28, 35]    ['statement', 'SEMICOLON', 'ID', 'ASSIGN', 'ID'] +              ('r', 37)
+  [24, 23, 24, 27, 28, 34]    ['statement', 'SEMICOLON', 'ID', 'ASSIGN', 'factor'] +              ('r', 36)
+  [24, 23, 24, 27, 28, 33]    ['statement', 'SEMICOLON', 'ID', 'ASSIGN', 'term'] +              ('r', 33)
+  [24, 23, 24, 27, 28, 41]    ['statement', 'SEMICOLON', 'ID', 'ASSIGN', 'expr'] +              ('s', 46)
+  [23, 24, 27, 28, 41, 46]    ['SEMICOLON', 'ID', 'ASSIGN', 'expr', 'PLUS'] y              ('s', 35)
+  [24, 27, 28, 41, 46, 35]    ['ID', 'ASSIGN', 'expr', 'PLUS', 'ID'] *              ('r', 37)
+  [24, 27, 28, 41, 46, 34]    ['ID', 'ASSIGN', 'expr', 'PLUS', 'factor'] *              ('r', 36)
+  [24, 27, 28, 41, 46, 48]    ['ID', 'ASSIGN', 'expr', 'PLUS', 'term'] *              ('s', 42)
+  [27, 28, 41, 46, 48, 42]    ['ASSIGN', 'expr', 'PLUS', 'term', 'STAR'] 2              ('s', 36)
+  [28, 41, 46, 48, 42, 36]    ['expr', 'PLUS', 'term', 'STAR', 'NUMBER'] ;              ('r', 38)
+  [28, 41, 46, 48, 42, 44]    ['expr', 'PLUS', 'term', 'STAR', 'factor'] ;              ('r', 34)
+  [24, 27, 28, 41, 46, 48]    ['ID', 'ASSIGN', 'expr', 'PLUS', 'term'] ;              ('r', 31)
+  [24, 23, 24, 27, 28, 41]    ['statement', 'SEMICOLON', 'ID', 'ASSIGN', 'expr'] ;              ('r', 24)
+  [7, 23, 24, 23, 24, 81]     ['statement', 'SEMICOLON', 'statement', 'SEMICOLON', 'assign_stmt'] ;              ('r', 17)
+  [7, 23, 24, 23, 24, 23]     ['statement', 'SEMICOLON', 'statement', 'SEMICOLON', 'statement'] ;              ('s', 24)
+  [23, 24, 23, 24, 23, 24]    ['SEMICOLON', 'statement', 'SEMICOLON', 'statement', 'SEMICOLON'] writeln        ('s', 31)
+  [24, 23, 24, 23, 24, 31]    ['statement', 'SEMICOLON', 'statement', 'SEMICOLON', 'WRITELN'] (              ('s', 71)
+  [23, 24, 23, 24, 31, 71]    ['SEMICOLON', 'statement', 'SEMICOLON', 'WRITELN', 'LPAREN'] result         ('s', 35)
+  [24, 23, 24, 31, 71, 35]    ['statement', 'SEMICOLON', 'WRITELN', 'LPAREN', 'ID'] )              ('r', 37)
+  [24, 23, 24, 31, 71, 34]    ['statement', 'SEMICOLON', 'WRITELN', 'LPAREN', 'factor'] )              ('r', 36)
+  [24, 23, 24, 31, 71, 33]    ['statement', 'SEMICOLON', 'WRITELN', 'LPAREN', 'term'] )              ('r', 33)
+  [24, 23, 24, 31, 71, 72]    ['statement', 'SEMICOLON', 'WRITELN', 'LPAREN', 'expr'] )              ('s', 73)
+  [23, 24, 31, 71, 72, 73]    ['SEMICOLON', 'WRITELN', 'LPAREN', 'expr', 'RPAREN'] end            ('r', 28)
+  [24, 23, 24, 23, 24, 85]    ['statement', 'SEMICOLON', 'statement', 'SEMICOLON', 'write_stmt'] end            ('r', 21)
+  [24, 23, 24, 23, 24, 23]    ['statement', 'SEMICOLON', 'statement', 'SEMICOLON', 'statement'] end            ('r', 16)
+  [24, 23, 24, 23, 24, 25]    ['statement', 'SEMICOLON', 'statement', 'SEMICOLON', 'stmt_list'] end            ('r', 15)
+  [7, 23, 24, 23, 24, 25]     ['statement', 'SEMICOLON', 'statement', 'SEMICOLON', 'stmt_list'] end            ('r', 15)
+  [3, 4, 7, 23, 24, 25]       ['declarations', 'BEGIN', 'statement', 'SEMICOLON', 'stmt_list'] end            ('r', 15)
+  [1, 2, 3, 4, 7, 22]         ['ID', 'SEMICOLON', 'declarations', 'BEGIN', 'stmt_list'] end            ('s', 26)
+  [2, 3, 4, 7, 22, 26]        ['SEMICOLON', 'declarations', 'BEGIN', 'stmt_list', 'END'] .              ('r', 14)
+  [0, 1, 2, 3, 4, 80]         ['PROGRAM', 'ID', 'SEMICOLON', 'declarations', 'compound_stmt'] .              ('r', 2)
+  [0, 1, 2, 3, 5]             ['$', 'PROGRAM', 'ID', 'SEMICOLON', 'block'] .              ('s', 100)
+  [0, 1, 2, 3, 5, 100]        ['PROGRAM', 'ID', 'SEMICOLON', 'block', 'DOT'] EOF            acc
+
+  *** ACCEPT ***
+
+  LR parse completed successfully.
+======================================================================
+
+
+=======================================================
+  ERROR SUMMARY
+=======================================================
+  No errors detected. Compilation successful!
+=======================================================
+
+
+=================================================================
+  LR TABLE COMPARISON: Hand-built SLR(1) vs PLY Auto-generated
+=================================================================
+
+  Metric                                 Hand-built      PLY auto
+  --------------------------------------------------------------
+  States in ACTION table                         84            86
+  ACTION table entries                          460           407
+  GOTO table entries                             76   (see below)
+
+  STRUCTURAL VERIFICATION
+  --------------------------------------------------------------
+  Hand-built table conflicts (S/R or R/R): 0
+  PLY auto-generated conflicts resolved:   12
+
+  SPOT-CHECK: Key hand-built entries vs PLY behaviour
+  --------------------------------------------------------------
+  OK      ACTION[0][PROGRAM]         = ('s', 1)            
+  MISSING  ACTION[4][DOT]             = None                
+  MISSING  GOTO[0][program]           = None                
+
+  CONCLUSION
+  --------------------------------------------------------------
+  Both tables encode the same Pascal subset grammar.
+  Hand-built SLR(1) covers the core constructs.
+  PLY uses LALR(1) which is strictly more powerful than SLR(1).
+  For this grammar both produce equivalent parse results.
+  PLY auto-generates more states because it tracks exact
+  lookahead sets per item (LALR vs SLR FOLLOW sets).
+=================================================================
+
+  PLY AUTO-GENERATED GRAMMAR PRODUCTIONS
+  --------------------------------------------------------------
+    0.  S' -> program
+    1.  program -> PROGRAM ID SEMICOLON block DOT
+    2.  block -> declarations compound_stmt
+    3.  declarations -> VAR var_list
+    4.  declarations -> empty
+    5.  var_list -> var_decl var_list
+    6.  var_list -> empty
+    7.  var_decl -> id_list COLON type SEMICOLON
+    8.  id_list -> ID
+    9.  id_list -> ID COMMA id_list
+   10.  type -> INTEGER
+   11.  type -> REAL_TYPE
+   12.  type -> BOOLEAN
+   13.  type -> CHAR
+   14.  compound_stmt -> BEGIN stmt_list END
+   15.  stmt_list -> statement SEMICOLON stmt_list
+   16.  stmt_list -> statement
+   17.  statement -> assign_stmt
+   18.  statement -> if_stmt
+   19.  statement -> while_stmt
+   20.  statement -> compound_stmt
+   21.  statement -> write_stmt
+   22.  statement -> read_stmt
+   23.  statement -> empty
+   24.  assign_stmt -> ID ASSIGN expr
+   25.  if_stmt -> IF condition THEN statement
+   26.  if_stmt -> IF condition THEN statement ELSE statement
+   27.  while_stmt -> WHILE condition DO statement
+   28.  write_stmt -> WRITELN LPAREN expr RPAREN
+   29.  read_stmt -> READLN LPAREN ID RPAREN
+   30.  condition -> expr rel_op expr
+   31.  rel_op -> EQ
+   32.  rel_op -> NEQ
+   33.  rel_op -> LT
+   34.  rel_op -> GT
+   35.  rel_op -> LE
+   36.  rel_op -> GE
+   37.  expr -> expr PLUS term
+   38.  expr -> expr MINUS term
+   39.  expr -> term
+   40.  term -> term STAR factor
+   41.  term -> term SLASH factor
+   42.  term -> factor
+   43.  factor -> ID
+   44.  factor -> NUMBER
+   45.  factor -> LPAREN expr RPAREN
+   46.  factor -> TRUE
+   47.  factor -> FALSE
+   48.  empty -> <empty>
+=================================================================
+
+============================================================
+  Compilation pipeline complete.
+============================================================
+
